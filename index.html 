@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جرسيف ديليفري</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+*{font-family:'Cairo',sans-serif}
+body{background:#f6f7f9;color:#191919}
+.orange{background:#FF6B00}
+.orange-text{color:#FF6B00}
+.screen{display:none}
+.screen.active{display:block}
+.field{width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:13px;background:white;outline:none}
+.field:focus{border-color:#FF6B00}
+.btn{background:#FF6B00;color:white;padding:12px;border-radius:14px;font-weight:800}
+.card{background:white;border-radius:18px;padding:15px;box-shadow:0 5px 20px #0000000a}
+.nav.active{color:#FF6B00}
+</style>
+</head>
+<body>
+
+<div class="max-w-3xl mx-auto min-h-screen pb-24">
+
+<header class="bg-white p-4 sticky top-0 z-20 flex justify-between items-center border-b">
+<div class="flex items-center gap-2">
+<div class="orange text-white p-3 rounded-xl">🛵</div>
+<div>
+<h1 class="font-black text-lg">جرسيف <span class="orange-text">ديليفري</span></h1>
+<p class="text-xs text-gray-400">GUERCIF DELIVERY</p>
+</div>
+</div>
+<button onclick="toggleAdmin()" id="adminBtn" class="bg-gray-100 rounded-xl px-3 py-2 text-xs font-bold">واجهة الإدارة</button>
+</header>
+
+<main id="customer">
+
+<section id="home" class="screen active p-4">
+
+<div class="flex justify-between items-center">
+<div>
+<p class="text-xs text-gray-500">التوصيل إلى</p>
+<select id="topArea" class="font-bold text-sm outline-none">
+<option>جرسيف - اختر الحي</option>
+<option>حي النجد</option>
+<option>حمرية</option>
+<option>الليل</option>
+<option>أولاد صالح</option>
+<option>الغياطة</option>
+<option>وسط المدينة</option>
+</select>
+</div>
+<button onclick="go('cart')" class="card">🛒 <span id="badge">0</span></button>
+</div>
+
+<div class="orange text-white rounded-3xl p-6 mt-5">
+<p class="text-sm">مرحبا بك فجرسيف 👋</p>
+<h2 class="text-2xl font-black mt-3">طلبك حتى لباب دارك!</h2>
+<p class="text-sm mt-2">مطاعم، تقدية وحلويات... نجيبوها ليك.</p>
+<p class="font-bold text-xs mt-4">رسوم التوصيل 10 DH</p>
+</div>
+
+<input id="search" class="field mt-5" placeholder="🔍 قلب على مطعم أو وجبة..." oninput="renderStores()">
+
+<h2 class="font-black text-lg mt-6 mb-3">التصنيفات</h2>
+<div class="grid grid-cols-2 gap-2">
+<button class="card" onclick="filter('الكل')">🍽️ الكل</button>
+<button class="card" onclick="filter('مطاعم وسناكات')">🍔 مطاعم وسناكات</button>
+<button class="card" onclick="filter('بقالة وتقدية')">🛒 بقالة وتقدية</button>
+<button class="card" onclick="filter('صيدلية الحراسة')">💊 صيدلية الحراسة</button>
+<button class="card col-span-2" onclick="filter('حلويات ومقاهي')">🍰 حلويات ومقاهي</button>
+</div>
+
+<h2 class="font-black text-lg mt-6 mb-3">محلات قريبة منك</h2>
+<div id="stores" class="grid gap-3"></div>
+
+</section>
+
+<section id="store" class="screen p-4">
+<button onclick="go('home')" class="text-sm font-bold mb-4">→ رجوع</button>
+<div id="storeInfo"></div>
+<h2 class="font-black text-lg mt-5 mb-3">قائمة المنتجات</h2>
+<div id="products" class="grid gap-3"></div>
+</section>
+
+<section id="cart" class="screen p-4">
+<h2 class="font-black text-xl">🛒 سلة المشتريات</h2>
+<div id="cartItems" class="grid gap-3 mt-5"></div>
+<div id="summary" class="card mt-5 hidden">
+<div class="flex justify-between"><span>المجموع الفرعي</span><b id="subtotal"></b></div>
+<div class="flex justify-between mt-3"><span>التوصيل</span><b>10 DH</b></div>
+<hr class="my-3">
+<div class="flex justify-between font-black text-lg"><span>المجموع الكلي</span><b id="total" class="orange-text"></b></div>
+<button onclick="checkout()" class="btn w-full mt-4">متابعة وإتمام الطلب</button>
+</div>
+</section>
+
+<section id="orders" class="screen p-4">
+<h2 class="font-black text-xl">📦 طلباتي</h2>
+<div id="customerOrders" class="grid gap-3 mt-5"></div>
+</section>
+
+</main>
+
+<!-- الإدارة -->
+<main id="admin" class="hidden p-4">
+<h2 class="font-black text-xl">لوحة الإدارة 🛠️</h2>
+<div class="grid grid-cols-2 gap-3 mt-5">
+<div class="card"><p class="text-xs text-gray-500">الطلبات</p><b id="statOrders" class="text-2xl">0</b></div>
+<div class="card"><p class="text-xs text-gray-500">المبيعات</p><b id="statSales" class="text-2xl">0 DH</b></div>
+<div class="card"><p class="text-xs text-gray-500">دخل التوصيل</p><b id="statDelivery" class="text-xl orange-text">0 DH</b></div>
+<div class="card"><p class="text-xs text-gray-500">العمولة 10%</p><b id="statCommission" class="text-xl orange-text">0 DH</b></div>
+</div>
+<div class="bg-gray-900 text-white rounded-2xl p-4 mt-3">
+<p class="text-xs">الأرباح التقديرية للتطبيق</p>
+<b id="statProfit" class="text-3xl">0 DH</b>
+</div>
+<h3 class="font-black text-lg mt-6 mb-3">الطلبات الواردة</h3>
+<div id="adminOrders" class="grid gap-3"></div>
+</main>
+
+</div>
+
+<!-- التنقل -->
+<nav id="nav" class="fixed bottom-0 inset-x-0 bg-white border-t p-2 grid grid-cols-3 z-30">
+<button class="nav active" onclick="go('home')">🏠<br><small>الرئيسية</small></button>
+<button class="nav" onclick="go('cart')">🛒<br><small>السلة</small></button>
+<button class="nav" onclick="go('orders')">📦<br><small>طلباتي</small></button>
+</nav>
+
+<!-- نافذة الطلب -->
+<div id="checkoutModal" class="hidden fixed inset-0 bg-black/50 z-50 p-4 flex items-center justify-center">
+<div class="bg-white rounded-3xl p-5 w-full max-w-md max-h-[90vh] overflow-auto">
+<div class="flex justify-between items-center mb-4">
+<h2 class="font-black text-xl">تأكيد الطلب</h2>
+<button onclick="closeCheckout()">✕</button>
+</div>
+<form id="orderForm" class="grid gap-3">
+<label class="text-xs font-bold">الاسم الكامل
+<input class="field mt-1" name="name" required placeholder="الاسم الكامل">
+</label>
+<label class="text-xs font-bold">رقم الهاتف
+<input class="field mt-1" name="phone" type="tel" required placeholder="06XXXXXXXX">
+</label>
+<label class="text-xs font-bold">الحي
+<select class="field mt-1" name="area" required>
+<option value="">اختر الحي</option>
+<option>حي النجد</option><option>حمرية</option>
+<option>الليل</option><option>أولاد صالح</option>
+<option>الغياطة</option><option>وسط المدينة</option>
+</select>
+</label>
+<label class="text-xs font-bold">العنوان الدقيق
+<input class="field mt-1" name="address" required placeholder="الزنقة ورقم الدار...">
+</label>
+<div class="card text-sm">💵 الدفع عند الاستلام (Cash on Delivery)</div>
+<b id="checkoutTotal" class="orange-text"></b>
+<button class="btn w-full" type="submit">📲 إرسال الطلب عبر واتساب</button>
+</form>
+</div>
+</div>
+
+<script>
+// ضع رقم واتساب الإدارة هنا بصيغة دولية
+const WHATSAPP_NUMBER="212600000000";
+const DELIVERY=10;
+
+const stores=[
+{id:1,name:"سناك النجد",category:"مطاعم وسناكات",emoji:"🍔",rating:4.7,area:"حي النجد",products:[
+{id:1,name:"طاكوس دجاج",price:32,emoji:"🌯",desc:"دجاج وجبن وصوص"},
+{id:2,name:"سندويتش كفتة",price:25,emoji:"🥙",desc:"كفتة مشوية وخضر"},
+{id:3,name:"بطاطس مقلية",price:12,emoji:"🍟",desc:"بطاطس مقرمشة"}]},
+{id:2,name:"بيتزا حمرية",category:"مطاعم وسناكات",emoji:"🍕",rating:4.8,area:"حمرية",products:[
+{id:4,name:"بيتزا مارغريتا",price:35,emoji:"🍕",desc:"طماطم وجبن"},
+{id:5,name:"بيتزا دجاج",price:48,emoji:"🍕",desc:"دجاج وجبن"}]},
+{id:3,name:"صيدلية الحراسة",category:"صيدلية الحراسة",emoji:"💊",rating:4.9,area:"وسط المدينة",products:[
+{id:6,name:"كمامات طبية",price:18,emoji:"😷",desc:"علبة كمامات"},
+{id:7,name:"معقم اليدين",price:22,emoji:"🧴",desc:"معقم للاستعمال اليومي"}]},
+{id:4,name:"مارشي جرسيف",category:"بقالة وتقدية",emoji:"🛒",rating:4.6,area:"وسط المدينة",products:[
+{id:8,name:"ماء معدني",price:6,emoji:"💧",desc:"قارورة 1.5 لتر"},
+{id:9,name:"حليب",price:9,emoji:"🥛",desc:"حليب 1 لتر"},
+{id:10,name:"خبز",price:2,emoji:"🥖",desc:"خبز يومي"}]},
+{id:5,name:"حلويات ومقهى المدينة",category:"حلويات ومقاهي",emoji:"🍰",rating:4.8,area:"الليل",products:[
+{id:11,name:"تشيزكيك",price:18,emoji:"🍰",desc:"قطعة حلوى"},
+{id:12,name:"قهوة بالحليب",price:12,emoji:"☕",desc:"قهوة ساخنة"}]}
+];
+
+let cart=[];
+let orders=JSON.parse(localStorage.getItem("gd_orders")||"[]");
+let currentStore=null;
+let category="الكل";
+
+function money(n){return n+" DH"}
+function go(id){
+document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id==="cart")renderCart();
+if(id==="orders")renderCustomerOrders();
+window.scrollTo(0,0);
+}
+function filter(c){category=c;renderStores()}
+function renderStores(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=stores.filter(s=>(category==="الكل"||s.category===category)&&
+(s.name+" "+s.products.map(p=>p.name).join(" ")).toLowerCase().includes(q));
+document.getElementById("stores").innerHTML=list.map(s=>`
+<button onclick="openStore(${s.id})" class="card text-right flex gap-3 items-center">
+<span class="text-4xl bg-orange-50 rounded-xl p-3">${s.emoji}</span>
+<span class="flex-1">
+<b>${s.name}</b>
+<p class="text-xs text-gray-500 mt-1">${s.category}</p>
+<p class="text-xs mt-2">⭐ ${s.rating} • 15-25 دقيقة</p>
+<p class="text-xs orange-text font-bold mt-1">التوصيل 10 DH</p>
+</span></button>`).join("")||"لا توجد نتائج";
+}
+function openStore(id){
+currentStore=stores.find(s=>s.id===id);
+document.getElementById("storeInfo").innerHTML=`
+<div class="card"><div class="text-4xl">${currentStore.emoji}</div>
+<h2 class="font-black text-xl mt-2">${currentStore.name}</h2>
+<p class="text-sm text-gray-500">${currentStore.area}، جرسيف</p>
+<p class="text-sm mt-2">⭐ ${currentStore.rating} • 15-25 دقيقة</p></div>`;
+document.getElementById("products").innerHTML=currentStore.products.map(p=>`
+<div class="card flex gap-3 items-center">
+<span class="text-4xl">${p.emoji}</span>
+<div class="flex-1"><b>${p.name}</b>
+<p class="text-xs text-gray-500">${p.desc}</p>
+<b class="orange-text">${money(p.price)}</b></div>
+<button class="btn text-xs" onclick="add(${p.id})">أضف +</button>
+</div>`).join("");
+go("store");
+}
+function add(id){
+let p=currentStore.products.find(x=>x.id===id);
+if(cart.length&&cart[0].store!==currentStore.name){
+if(!confirm("السلة تحتوي على منتجات من متجر آخر. هل تريد إفراغها؟"))return;
+cart=[];
+}
+let item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({...p,qty:1,store:currentStore.name});
+updateBadge();
+alert("تمت إضافة المنتج للسلة");
+}
+function updateBadge(){
+document.getElementById("badge").textContent=cart.reduce((s,x)=>s+x.qty,0);
+}
+function renderCart(){
+let box=document.getElementById("cartItems");
+if(!cart.length){
+box.innerHTML='<div class="card text-center p-8">🛍️<p class="font-bold mt-2">السلة فارغة</p><button class="btn mt-4" onclick="go(\'home\')">تصفح المحلات</button></div>';
+document.getElementById("summary").classList.add("hidden");
+return;
+}
+box.innerHTML=cart.map(i=>`
+<div class="card flex items-center gap-3">
+<span class="text-3xl">${i.emoji}</span>
+<div class="flex-1"><b>${i.name}</b><p class="orange-text">${money(i.price*i.qty)}</p></div>
+<button onclick="changeQty(${i.id},-1)">➖</button>
+<b>${i.qty}</b>
+<button onclick="changeQty(${i.id},1)">➕</button>
+<button onclick="removeItem(${i.id})">🗑️</button>
+</div>`).join("");
+let sub=cart.reduce((s,x)=>s+x.price*x.qty,0);
+document.getElementById("subtotal").textContent=money(sub);
+document.getElementById("total").textContent=money(sub+DELIVERY);
+document.getElementById("summary").classList.remove("hidden");
+}
+function changeQty(id,n){
+let i=cart.find(x=>x.id===id);
+i.qty+=n;
+if(i.qty<=0)removeItem(id);
+else{renderCart();updateBadge()}
+}
+function removeItem(id){
+cart=cart.filter(x=>x.id!==id);
+renderCart();updateBadge();
+}
+function checkout(){
+if(!cart.length)return;
+let sub=cart.reduce((s,x)=>s+x.price*x.qty,0);
+document.getElementById("checkoutTotal").textContent="المجموع: "+money(sub+DELIVERY);
+document.getElementById("checkoutModal").classList.remove("hidden");
+}
+function closeCheckout(){document.getElementById("checkoutModal").classList.add("hidden")}
+function saveOrders(){localStorage.setItem("gd_orders",JSON.stringify(orders))}
+function statusText(s){
+return s==="preparing"?"قيد التحضير":s==="courier"?"مع الليفرور":"تم التوصيل";
+}
+document.getElementById("orderForm").addEventListener("submit",function(e){
+e.preventDefault();
+let f=new FormData(this);
+let sub=cart.reduce((s,x)=>s+x.price*x.qty,0);
+let order={
+id:Date.now(),name:f.get("name"),phone:f.get("phone"),
+area:f.get("area"),address:f.get("address"),
+items:cart.map(x=>({...x})),subtotal:sub,total:sub+DELIVERY,
+status:"preparing",date:new Date().toLocaleString("ar-MA")
+};
+orders.unshift(order);saveOrders();
+let message=`طلب جديد من جرسيف ديليفري%0Aرقم الطلب: ${order.id}%0Aالزبون: ${encodeURIComponent(order.name)}%0Aالهاتف: ${encodeURIComponent(order.phone)}%0Aالحي: ${encodeURIComponent(order.area)}%0Aالعنوان: ${encodeURIComponent(order.address)}%0A%0A${order.items.map(x=>encodeURIComponent(x.name)+" x "+x.qty+" = "+x.price*x.qty+" DH").join("%0A")}%0A%0Aالمجموع الفرعي: ${sub} DH%0Aالتوصيل: ${DELIVERY} DH%0Aالإجمالي: ${sub+DELIVERY} DH%0Aالدفع عند الاستلام`;
+let url=`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+cart=[];updateBadge();closeCheckout();this.reset();
+renderCart();renderCustomerOrders();renderAdmin();
+window.open(url,"_blank");
+alert("تم تسجيل الطلب! أكمل إرسال الرسالة في واتساب.");
+go("orders");
+});
+function renderCustomerOrders(){
+document.getElementById("customerOrders").innerHTML=orders.length?orders.map(o=>`
+<div class="card">
+<b>طلب #${o.id}</b><p class="text-xs text-gray-500">${o.date}</p>
+<p class="mt-2 text-sm">الحالة: <b class="orange-text">${statusText(o.status)}</b></p>
+<p class="text-sm mt-1">المجموع: ${money(o.total)}</p>
+</div>`).join(""):'<div class="card">لا توجد طلبات بعد.</div>';
+}
+function toggleAdmin(){
+let a=document.getElementById("admin");
+let open=a.classList.contains("hidden");
+a.classList.toggle("hidden",!open);
+document.getElementById("customer").classList.toggle("hidden",open);
+document.getElementById("nav").classList.toggle("hidden",open);
+document.getElementById("adminBtn").textContent=open?"واجهة الزبون":"واجهة الإدارة";
+if(open)renderAdmin();
+}
+function renderAdmin(){
+let sales=orders.reduce((s,o)=>s+o.subtotal,0);
+let delivery=orders.length*3;
+let commission=sales*.10;
+document.getElementById("statOrders").textContent=orders.length;
+document.getElementById("statSales").textContent=money(sales);
+document.getElementById("statDelivery").textContent=money(delivery);
+document.getElementById("statCommission").textContent=money(commission);
+document.getElementById("statProfit").textContent=money(delivery+commission);
+document.getElementById("adminOrders").innerHTML=orders.length?orders.map(o=>`
+<div class="card">
+<b>طلب #${o.id}</b>
+<p class="text-xs text-gray-500 mt-1">${o.name} • ${o.phone}</p>
+<p class="text-xs mt-2">${o.area} - ${o.address}</p>
+<p class="text-sm mt-2">${o.items.map(x=>x.name+" × "+x.qty).join("، ")}</p>
+<p class="font-bold orange-text mt-2">${money(o.total)}</p>
+<p class="text-sm mt-2">الحالة: ${statusText(o.status)}</p>
+<div class="flex gap-2 mt-3">
+<button class="btn flex-1 text-xs" onclick="advance(${o.id})">تحديث الحالة</button>
+<a class="bg-green-100 text-green-700 rounded-xl p-3 text-xs" href="https://wa.me/${o.phone.replace(/\\D/g,'')}" target="_blank">واتساب</a>
+</div>
+</div>`).join(""):"لا توجد طلبات";
+}
+function advance(id){
+let o=orders.find(x=>x.id===id);
+if(o.status==="preparing")o.status="courier";
+else if(o.status==="courier")o.status="delivered";
+saveOrders();renderAdmin();renderCustomerOrders();
+}
+renderStores();renderCart();renderCustomerOrders();renderAdmin();
+</script>
+</body>
+</html>
